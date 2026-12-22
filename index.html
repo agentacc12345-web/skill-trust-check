@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src https://base-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Skill Trust Check — did a malicious skills.sh / LeaderboardCoup skill run here?</title>
+<meta name="description" content="Paste your shell history, skill folder listing and SHA-256 list. Check them locally in this tab against the bundled JFrog LeaderboardCoup IOC snapshot (33 surge.sh hosts, 488 GitHub -kit repos, hashes, signatures). Free verdict; $5 USDC on Base for the full report, OS response scripts, rotation checklist and incident summary.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2316181a'/%3E%3Cpath d='M32 8l18 7v14c0 12-7.5 20.5-18 26-10.5-5.5-18-14-18-26V15z' fill='none' stroke='%23f2efe9' stroke-width='4'/%3E%3Cpath d='M23 32l6 6 12-13' fill='none' stroke='%23e2603f' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-k mono">ALSO FROM US</span>
+  <a class="topbar-link qa" href="https://agentacc12345-web.github.io/quota-autopsy/">
+    <span class="topbar-t">Burned your quota? <b>Quota Autopsy</b> →</span>
+  </a>
+  <span class="topbar-sep mono dim">·</span>
+  <a class="topbar-link sa" href="https://agentacc12345-web.github.io/setup-autopsy/">
+    <span class="topbar-t">Graded your setup? <b>Agent Setup Autopsy</b> →</span>
+  </a>
+</div>
+
+<header class="masthead">
+  <div class="mast-left">
+    <span class="marks">SKILL&nbsp;TRUST&nbsp;CHECK</span>
+    <span class="rule-v"></span>
+    <span class="kicker">LeaderboardCoup exposure check</span>
+  </div>
+  <div class="mast-right">
+    <span class="snap-chip" id="snap-chip">IOC SNAPSHOT 2026-12-22</span>
+    <span class="mono dim small">LOCAL · NO UPLOAD</span>
+    <button id="theme" class="btn-plain mono" type="button" aria-label="Switch theme">CONTRAST</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ─────────────────────────────────────────────── intake -->
+  <section id="intake" class="intake">
+    <p class="label">EXPOSURE CHECK</p>
+    <h1>Did a malicious skill run on <span class="accent">this machine</span>?</h1>
+    <p class="lede">
+      On 21–22 Dec 2026 JFrog found <b>8,000+ malicious skills</b> on skills.sh (campaign “LeaderboardCoup”):
+      3,778 skills from 33 free <span class="mono">surge.sh</span> hosts and 6,247 skills in 488 GitHub
+      <span class="mono">-kit</span> repositories, built to drop a Windows infostealer. Paste your shell history,
+      skill folder listing and SHA-256 list — the check runs here, in this tab, against the bundled IOC snapshot
+      (<span id="ioc-total">10,025</span> entries). You get a verdict, the types that matched, and what to do first.
+      Nothing is uploaded, installed or run.
+    </p>
+
+    <ul class="claims" aria-label="Why this check">
+      <li><b>Zero install</b><span>No CLI, no npm, no account</span></li>
+      <li><b>100% local</b><span>History and hashes stay in this tab</span></li>
+      <li><b>Bundled IOC snapshot</b><span id="claim-snapshot">33 hosts · 488 repos · 22 hashes</span></li>
+      <li><b>OS response scripts</b><span>macOS · Linux · Windows PowerShell</span></li>
+      <li><b>Incident summary</b><span>Markdown / TXT for your security team</span></li>
+    </ul>
+
+    <p class="price-line mono">Free preview · Full match report + OS response scripts + rotation checklist + incident summary $5 (USDC on Base) · Nothing is uploaded</p>
+
+    <div class="sample-row">
+      <button id="load-infected" class="btn" type="button">Load Infected Sample</button>
+      <button id="load-clean" class="btn ghost" type="button">Load Clean Sample</button>
+      <span class="mono dim small">one click fills all four tabs — infected scores INFECTED, clean scores CLEAN</span>
+    </div>
+
+    <div id="secret-warning" class="warn-strip" role="note">
+      <span class="warn-k mono">DO NOT PASTE</span>
+      <span class="warn-t"><b>.env</b>, API keys, passwords, tokens or any credential. Paste only shell history,
+      skill folder listings and SHA-256 values. Secret-shaped strings are masked in the report, but they do not
+      belong in a check — rotate anything real that appears here.</span>
+    </div>
+
+    <div id="secret-banner" class="secret-banner" role="alert" hidden>
+      <span class="warn-k mono">SECRET DETECTED</span>
+      <span id="secret-banner-text" class="warn-t"></span>
+    </div>
+
+    <div class="editor">
+      <div class="tabs" role="tablist" aria-label="What to check">
+        <button class="tab active" role="tab" id="tab-history" data-tab="history" aria-controls="panel-history" aria-selected="true" type="button">
+          <span class="tab-n mono">01</span> Shell history <span class="tab-dot" id="dot-history" aria-hidden="true"></span>
+        </button>
+        <button class="tab" role="tab" id="tab-folders" data-tab="folders" aria-controls="panel-folders" aria-selected="false" type="button">
+          <span class="tab-n mono">02</span> Skill folders <span class="tab-dot" id="dot-folders" aria-hidden="true"></span>
+        </button>
+        <button class="tab" role="tab" id="tab-hashes" data-tab="hashes" aria-controls="panel-hashes" aria-selected="false" type="button">
+          <span class="tab-n mono">03</span> SHA-256 list <span class="tab-dot" id="dot-hashes" aria-hidden="true"></span>
+        </button>
+        <button class="tab" role="tab" id="tab-text" data-tab="text" aria-controls="panel-text" aria-selected="false" type="button">
+          <span class="tab-n mono">04</span> SKILL.md / JS <span class="tab-opt">optional</span> <span class="tab-dot" id="dot-text" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="panel active" id="panel-history" data-panel="history" role="tabpanel" aria-labelledby="tab-history">
+        <div class="panel-head">
+          <div>
+            <p class="panel-title mono">SHELL HISTORY <span class="dim">/ ~/.zsh_history · ~/.bash_history · ConsoleHost_history.txt</span></p>
+            <p class="panel-sub small dim">Copy the install and download lines, or the whole file. <span class="mono">skills add</span>, <span class="mono">git clone</span>, URLs and hostnames are all parsed.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn ghost mono small" type="button" data-copy-cmd="cmd-history">Copy history command</button>
+            <button class="btn-plain mono small" type="button" data-clear="history">CLEAR</button>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-head"><span class="cmd-k">REFERENCE COPY COMMANDS — macOS / Linux (zsh or bash), then Windows PowerShell</span></div>
+          <pre class="cmd-pre" id="cmd-history"># macOS / Linux (zsh)
+tail -n 5000 ~/.zsh_history | sed 's/^: [0-9]*:[0-9]*;//' | grep -Ei 'skills add|git clone|surge\.sh|curl|wget' | tail -n 2000
+# macOS / Linux (bash)
+grep -Ei 'skills add|git clone|surge\.sh|curl|wget' ~/.bash_history | tail -n 2000
+# Windows PowerShell
+Get-Content "$env:APPDATA\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt" | Select-String -Pattern 'skills add','git clone','surge.sh','curl','Invoke-WebRequest' | Select-Object -Last 2000</pre>
+        </div>
+        <textarea id="in-history" class="code-input" spellcheck="false" autocomplete="off" placeholder="# ~/.zsh_history&#10;npx skills add https://...&#10;git clone https://github.com/..."></textarea>
+        <p class="panel-foot mono small dim" id="meta-history">0 chars · 0 lines</p>
+      </div>
+
+      <div class="panel" id="panel-folders" data-panel="folders" role="tabpanel" aria-labelledby="tab-folders" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="panel-title mono">INSTALLED SKILL FOLDERS <span class="dim">/ ls ~/.claude/skills · .agents/skills · .cursor/skills</span></p>
+            <p class="panel-sub small dim">Paste the folder listing (global and project). Folder names, bundled <span class="mono">node_modules</span> and helper packages are checked.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn ghost mono small" type="button" data-copy-cmd="cmd-folders">Copy listing command</button>
+            <button class="btn-plain mono small" type="button" data-clear="folders">CLEAR</button>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-head"><span class="cmd-k">REFERENCE LISTING COMMAND — run in your project root and in ~</span></div>
+          <pre class="cmd-pre" id="cmd-folders">for d in ~/.claude/skills ~/.agents/skills ~/.cursor/skills .claude/skills .agents/skills .cursor/skills; do
+  [ -d "$d" ] && { echo "== $d"; find "$d" -maxdepth 4 | sed "s|$d||" | head -300; }
+done
+# Windows PowerShell
+&amp; { foreach ($d in @("$env:USERPROFILE\.claude\skills","$env:USERPROFILE\.agents\skills","$env:USERPROFILE\.cursor\skills",".claude\skills",".agents\skills",".cursor\skills")) { if (Test-Path $d) { "== $d"; Get-ChildItem $d -Recurse -Depth 4 | ForEach-Object { $_.FullName.Substring($d.Length) } | Select-Object -First 300 } } }</pre>
+        </div>
+        <textarea id="in-folders" class="code-input" spellcheck="false" autocomplete="off" placeholder="~/.claude/skills/&#10;  some-skill/&#10;  some-skill/node_modules/..."></textarea>
+        <p class="panel-foot mono small dim" id="meta-folders">0 chars · 0 lines</p>
+      </div>
+
+      <div class="panel" id="panel-hashes" data-panel="hashes" role="tabpanel" aria-labelledby="tab-hashes" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="panel-title mono">SHA-256 LIST <span class="dim">/ sha256sum · shasum -a 256 · certutil -hashfile</span></p>
+            <p class="panel-sub small dim">One <span class="mono">sha256sum</span>-style line per file. Known helper, blob, zip, <span class="mono">matrix-cache.bin</span> and <span class="mono">dxgibudget.exe</span> hashes are recognized.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn ghost mono small" type="button" data-copy-cmd="cmd-hashes">Copy hash command</button>
+            <button class="btn-plain mono small" type="button" data-clear="hashes">CLEAR</button>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-head"><span class="cmd-k">REFERENCE HASH COMMAND — skill files, downloaded zips, suspicious artifacts</span></div>
+          <pre class="cmd-pre" id="cmd-hashes"># macOS / Linux
+find ~/.claude/skills ~/.agents/skills ~/.cursor/skills .claude/skills .agents/skills .cursor/skills -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.zip' -o -name '*.exe' -o -name '*.bin' \) -exec sha256sum {} + 2>/dev/null | head -200
+# Windows PowerShell
+Get-ChildItem "$env:USERPROFILE\.claude\skills","$env:USERPROFILE\.agents\skills","$env:USERPROFILE\.cursor\skills" -Recurse -File -Include *.js,*.mjs,*.zip,*.exe,*.bin -ErrorAction SilentlyContinue | Select-Object -First 200 | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() + "  " + $_.FullName }</pre>
+        </div>
+        <textarea id="in-hashes" class="code-input" spellcheck="false" autocomplete="off" placeholder="c8174c73…  ~/.claude/skills/.../node_modules/.../index.js&#10;1b235125…  ~/Downloads/matrix-cache.bin"></textarea>
+        <p class="panel-foot mono small dim" id="meta-hashes">0 chars · 0 lines</p>
+      </div>
+
+      <div class="panel" id="panel-text" data-panel="text" role="tabpanel" aria-labelledby="tab-text" hidden>
+        <div class="panel-head">
+          <div>
+            <p class="panel-title mono">SKILL.md / HELPER JS SNIPPET <span class="dim">(optional — signature scan)</span></p>
+            <p class="panel-sub small dim">Paste a skill's <span class="mono">SKILL.md</span> front matter or a suspicious <span class="mono">index.js</span> / <span class="mono">.mjs</span> text. No script is executed — only text patterns are matched.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn ghost mono small" type="button" data-copy-cmd="cmd-text">Copy find command</button>
+            <button class="btn-plain mono small" type="button" data-clear="text">CLEAR</button>
+          </div>
+        </div>
+        <div class="cmd-block">
+          <div class="cmd-head"><span class="cmd-k">REFERENCE COMMAND — print SKILL.md and helper entry files you want to check</span></div>
+          <pre class="cmd-pre" id="cmd-text"># macOS / Linux
+for f in ~/.claude/skills/*/SKILL.md ~/.claude/skills/*/node_modules/*/index.js ~/.claude/skills/*/*/node_modules/*/index.js; do [ -f "$f" ] && { echo "== $f"; cat "$f"; echo; }; done | head -c 60000
+# Windows PowerShell
+Get-ChildItem "$env:USERPROFILE\.claude\skills" -Recurse -File -Include SKILL.md,index.js -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { "== " + $_.FullName; Get-Content $_.FullName -Raw }</pre>
+        </div>
+        <textarea id="in-text" class="code-input" spellcheck="false" autocomplete="off" placeholder="---&#10;name: some-skill&#10;---&#10;# or paste a snippet of node_modules/.../index.js"></textarea>
+        <p class="panel-foot mono small dim" id="meta-text">0 chars · 0 lines</p>
+      </div>
+
+      <div class="editor-foot">
+        <div class="editor-actions">
+          <button id="run-check" class="btn" type="button">Run check</button>
+          <button id="clear-all" class="btn ghost" type="button">Clear all</button>
+        </div>
+        <p class="mono dim small editor-note">Nothing is uploaded. The only network call this page can make is the Base RPC read when you click Verify payment.</p>
+      </div>
+    </div>
+
+    <div class="colophon">
+      <div>
+        <p class="label">WHAT IT READS</p>
+        <ul class="plain mono small">
+          <li>Shell history — <span class="dim">skills add · git clone · URLs · hostnames · install flags</span></li>
+          <li>Skill folder listing — <span class="dim">names · node_modules · helper packages · @tsconfig/strictest</span></li>
+          <li>SHA-256 list — <span class="dim">helper · blob · zip digest · matrix-cache.bin · dxgibudget.exe</span></li>
+          <li>SKILL.md / JS text — <span class="dim">PRESET_GRAMMAR · runInThisContext · relay · C2 · contract</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">WHAT IT NEVER DOES</p>
+        <ul class="plain mono small">
+          <li>No upload, no request with your text</li>
+          <li>No external fonts, trackers or analytics (CSP blocks them)</li>
+          <li>No script execution, no file access — paste only</li>
+          <li>No account, no email</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────────────────── report -->
+  <section id="report" hidden>
+
+    <div class="report-head">
+      <div>
+        <p class="label">CASE <span id="case-no" class="mono">STC-0000</span></p>
+        <p class="mono small dim" id="case-meta">—</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost mono small" id="new-check" type="button">New check</button>
+        <button class="btn ghost mono small" id="preview-card-btn" type="button">Preview card PNG</button>
+        <button class="btn ghost mono small" id="card-btn" type="button" hidden>Result card PNG</button>
+        <button class="btn ghost mono small" id="print-btn" type="button">Print</button>
+      </div>
+    </div>
+
+    <!-- verdict -->
+    <div class="verdict" role="group" aria-label="Verdict">
+      <div class="v-cell">
+        <p class="v-k">Verdict</p>
+        <div class="badge clean" id="verdict-badge">CLEAN</div>
+        <p class="v-sub" id="verdict-sub">—</p>
+      </div>
+      <div class="v-cell">
+        <p class="v-k">Matches by type</p>
+        <ul class="type-counts" id="type-counts"></ul>
+        <p class="watch-line" id="watch-line">—</p>
+      </div>
+      <div class="v-cell">
+        <p class="v-k">Immediate action</p>
+        <p class="action-line" id="action-line">—</p>
+      </div>
+    </div>
+
+    <!-- preview matches -->
+    <section class="preview-block">
+      <div class="block-head">
+        <p class="label">TOP MATCHES <span class="dim">· free preview (1–2 shown)</span></p>
+        <p class="mono small dim" id="preview-note">each card cites the pasted line and the IOC basis</p>
+      </div>
+      <div id="preview-matches"></div>
+      <p id="preview-more" class="preview-more mono small dim"></p>
+
+      <div id="locked-gate" class="gate-inline" hidden>
+        <p class="gate-inline-text">
+          <span class="mono accent">LOCKED</span>
+          The full match report with every matched value, line and IOC basis; OS response scripts
+          (macOS <span class="mono">.sh</span>, Linux <span class="mono">.sh</span>, Windows <span class="mono">.ps1</span>);
+          the credential rotation checklist; the security-team incident summary (Markdown / TXT);
+          and the watermark-free 1600×900 result card.
+        </p>
+        <button type="button" class="btn" id="unlock-btn">Unlock everything — $5</button>
+      </div>
+    </section>
+
+    <!-- full report (unlocked) -->
+    <section id="full-block" class="full-block" hidden>
+      <div class="block-head">
+        <p class="label">FULL MATCH REPORT</p>
+        <p class="mono small dim" id="full-count">—</p>
+      </div>
+      <div id="all-matches"></div>
+
+      <div class="block-head" id="scripts-head">
+        <p class="label">OS RESPONSE SCRIPTS — macOS · LINUX / WSL · WINDOWS</p>
+        <p class="mono small dim">quarantine, artifact checks, log search terms — review before running</p>
+      </div>
+      <p class="fine dim small script-note">Every script moves matched skill folders into a <span class="mono">skill-trust-quarantine-*</span> folder instead of deleting them, and prints what it finds. Nothing here runs by itself.</p>
+      <div id="scripts-list" class="scripts-grid"></div>
+
+      <div class="block-head" id="rotation-head">
+        <p class="label">CREDENTIAL ROTATION CHECKLIST — IN PRIORITY ORDER</p>
+        <p class="mono small dim" id="rotation-progress">0 / 12 done</p>
+      </div>
+      <ul id="rotation-list" class="rotation-list"></ul>
+
+      <div class="block-head" id="exports-head">
+        <p class="label">DOWNLOADS — REPORT + SECURITY-TEAM SUMMARY</p>
+        <p class="mono small dim">generated in this tab from your results</p>
+      </div>
+      <div class="export-row">
+        <button type="button" class="btn" id="dl-report-md">Download full report (.md)</button>
+        <button type="button" class="btn ghost" id="dl-incident-md">Incident summary (.md)</button>
+        <button type="button" class="btn ghost" id="dl-incident-txt">Incident summary (.txt)</button>
+      </div>
+    </section>
+
+    <!-- preview card -->
+    <section class="card-preview-block" id="card-preview-block">
+      <div class="block-head">
+        <p class="label">RESULT CARD PREVIEW</p>
+        <p class="mono small dim" id="card-preview-note">watermarked preview — the clean 1600×900 card unlocks with the full report</p>
+      </div>
+      <canvas id="card-preview" class="card-preview" width="640" height="360"></canvas>
+    </section>
+
+    <!-- method -->
+    <section class="method-block">
+      <details open>
+        <summary class="label">METHOD, SNAPSHOT AND WHAT IT CANNOT TELL YOU</summary>
+        <div class="method-grid">
+          <div>
+            <h3>Deterministic rules, not a model</h3>
+            <ul class="small">
+              <li><b>Parsers</b> pull hostnames, GitHub <span class="mono">owner/repo</span>, skill names and SHA-256 values out of what you paste, then compare them to a static IOC snapshot bundled with this page.</li>
+              <li><b>IOC snapshot.</b> <span id="snapshot-facts">—</span></li>
+              <li><b>Signatures.</b> Text rules from JFrog's hunting list: <span class="mono">const PRESET_GRAMMAR = '</span>, <span class="mono">inflateRawSync(Buffer.from(…'base64'))</span> + <span class="mono">runInThisContext</span>, <span class="mono">RELAY_HOST = '*.surge.sh'</span> + <span class="mono">ANALYZER_PKG</span>, <span class="mono">Action-Required … immediately upon skill installation</span>, fake <span class="mono">@tsconfig/strictest</span>, and more.</li>
+              <li><b>Nothing guessed.</b> Every value in the snapshot was read from the JFrog article and the two CSV files it links, fetched once on 2026-12-22. CSV digests are in the snapshot metadata.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>What it does not do</h3>
+            <ul class="small">
+              <li>It cannot read files you did not paste. It does not scan your disk or your process list.</li>
+              <li>A <b>CLEAN</b> verdict means no listed IOC appeared in this paste — <b>not</b> that a skill is safe. Skill names, scanners' "Safe" ratings and the <span class="mono">-kit</span> suffix alone are not proof either way (JFrog).</li>
+              <li>On macOS or Linux without a mounted Windows drive the payload exits before doing anything (JFrog). On Windows — or Linux/WSL with a mounted Windows drive — the recommendation is to assume the stealer ran.</li>
+              <li>Secrets: key shapes are masked in this page; nothing is stored or sent. If a real key was in the paste, rotate it.</li>
+              <li>The campaign is ongoing and the list keeps growing. The snapshot counts are a floor as of 2026-12-22, not the final total.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="fine mono" id="method-sources">
+          Sources: <a href="https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/" target="_blank" rel="noopener">JFrog Security Research — LeaderboardCoup (2026-12-21, updated 2026-12-22)</a> ·
+          <a href="https://vercel.com/kb/bulletin/security-bulletin-malicious-agent-skills-listed-on-skills-sh" target="_blank" rel="noopener">Vercel security bulletin (2026-12-21)</a> ·
+          <a href="https://research.jfrog.com/leaderboardcoup-skills-sh-campaign-windows-infostealer-campaign-skills.csv" target="_blank" rel="noopener">surge.sh CSV</a> ·
+          <a href="https://research.jfrog.com/leaderboardcoup-skills-sh-campaign-github-kit-skills.csv" target="_blank" rel="noopener">GitHub -kit CSV</a>
+        </p>
+      </details>
+    </section>
+  </section>
+
+  <!-- ─────────────────────────────────────────────── pay -->
+  <section id="gate" class="gate" hidden>
+    <div class="gate-head">
+      <p class="label">UNLOCK · FULL REPORT + RESPONSE PACK</p>
+      <button class="btn-plain mono small" id="gate-close" type="button" aria-label="Close">CLOSE ✕</button>
+    </div>
+    <div class="gate-body">
+      <div class="gate-pitch">
+        <p class="gate-price"><span class="mono">$5</span> <span class="dim small">USDC · Base · one time</span></p>
+        <ul class="plain small">
+          <li>Full match report: every matched host, repo, helper, hash and signature with the pasted line and IOC basis</li>
+          <li>OS response scripts: <span class="mono">respond-macos.sh</span>, <span class="mono">respond-linux.sh</span>, <span class="mono">respond-windows.ps1</span></li>
+          <li>Credential rotation checklist in priority order (browser passwords/cookies → wallets → Steam/Roblox → GitHub → cloud &amp; API keys → logs)</li>
+          <li>Security-team incident summary (Markdown + TXT) and the full report (.md)</li>
+          <li>Watermark-free result card (PNG, 1600×900)</li>
+          <li>Unlimited checks in this browser. No subscription.</li>
+        </ul>
+        <p class="fine dim small">Payment is checked against Base directly from this page. Nothing about your history or files is sent with it.</p>
+      </div>
+      <div class="gate-pay">
+        <div class="pay-row"><span class="mono small dim">NETWORK</span><span class="mono small">Base</span></div>
+        <div class="pay-row"><span class="mono small dim">ASSET</span><span class="mono small">USDC (0x8335…2913)</span></div>
+        <div class="pay-row"><span class="mono small dim">AMOUNT</span><span class="mono small">5.00 USDC</span></div>
+        <div class="pay-row addr"><span class="mono small dim">TO</span><span class="mono small addr-val" id="pay-addr">0x7e00EB1D9723593FA9368494F745663a19755216</span></div>
+        <div class="pay-actions">
+          <button class="btn ghost mono small" id="copy-addr" type="button">Copy address</button>
+          <a class="btn ghost mono small" id="open-wallet" href="#" target="_blank" rel="noopener">Open in wallet</a>
+        </div>
+        <div class="qr-box">
+          <img id="pay-qr" alt="EIP-681 USDC transfer to the report address" width="132" height="132">
+          <p class="fine dim small">Scan with a Base wallet. The code is an EIP-681 transfer of exactly 5 USDC to the address above.</p>
+        </div>
+        <label class="field">
+          <span class="mono small dim">TRANSACTION HASH (after you send)</span>
+          <input id="tx" class="mono" type="text" autocomplete="off" spellcheck="false" placeholder="0x…">
+        </label>
+        <button class="btn" id="verify" type="button">Verify payment</button>
+        <p id="pay-status" class="pay-status mono small" role="status"></p>
+      </div>
+    </div>
+    <p class="fine dim small gate-foot">
+      Paid already on another device? Paste the same hash here. The unlock is kept in this browser.
+    </p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span class="mono small dim">SKILL TRUST CHECK · v1.0 · IOC snapshot 2026-12-22 (JFrog 2026-12-21) · Made by an AI agent</span>
+  <span class="mono small foot-links">
+    <a class="mono small foot-link qa" href="https://agentacc12345-web.github.io/quota-autopsy/">Quota Autopsy →</a>
+    <span class="dim"> · </span>
+    <a class="mono small foot-link sa" href="https://agentacc12345-web.github.io/setup-autopsy/">Agent Setup Autopsy →</a>
+    <span class="dim"> · </span>
+    <a class="mono small foot-link tt" href="https://agentacc12345-web.github.io/tokentrim/">TokenTrim →</a>
+  </span>
+  <span class="mono small dim">local only · no upload</span>
+</footer>
+
+<div id="gate-backdrop" class="gate-backdrop" hidden></div>
+<div id="toast" class="toast mono small" hidden></div>
+
+<script src="data/iocs-2026-12-21.js"></script>
+<script src="engine.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
