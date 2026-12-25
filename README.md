@@ -13,10 +13,11 @@ what to do first.
 
 ## Privacy / CSP
 
-`Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src https://base-rpc.publicnode.com; object-src 'none'; base-uri 'none'; form-action 'none'`
+`Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src https://mainnet.base.org https://base.drpc.org https://1rpc.io/base; object-src 'none'; base-uri 'none'; form-action 'none'`
 
-- The only network call the page can make is the Base RPC `eth_getTransactionReceipt` read when you click
-  **Verify payment**. Landing, parsing and matching make zero external requests (tested in Chromium).
+- The only network calls the page can make are Base RPC `eth_getTransactionReceipt` reads to
+  `https://mainnet.base.org`, `https://base.drpc.org` and `https://1rpc.io/base` (tried in order as fallback)
+  when you click **Verify payment**. Landing, parsing and matching make zero external requests (tested in Chromium).
 - IOC data is loaded as a local script (`data/iocs-2026-12-21.js`) so `connect-src` can stay Base-RPC-only.
 - Secret-shaped strings (API keys, tokens, PEM headers, JWTs) are detected, masked in the report and flagged
   with a banner. Do not paste secrets in the first place — only shell history, folder listings, hashes and
