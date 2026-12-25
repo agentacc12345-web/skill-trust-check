@@ -333,6 +333,7 @@ html[data-theme="slate"] .badge.review { color: #17110a; }
 .pay-row .dim { width: 74px; flex: none; letter-spacing: .08em; }
 .pay-row.addr .addr-val { overflow-wrap: anywhere; }
 .pay-actions { display: flex; gap: 10px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.pay-actions a.btn, .pay-actions a.btn:hover { text-decoration: none; }
 .qr-box { display: flex; gap: 14px; align-items: center; margin: 10px 0 14px; }
 .qr-box img { width: 132px; height: 132px; border: 1px solid var(--rule); background: #fff; flex: none; }
 .gas-note { margin: -6px 0 14px; }
