@@ -36,7 +36,9 @@ what to do first.
 | 22 hunting signatures (PRESET_GRAMMAR, inflateRawSync + runInThisContext, RELAY_HOST + ANALYZER_PKG, Action-Required, X-Oxc-Client, dxgibudget.exe, padding text, …) | JFrog "Hunting rules" |
 
 Snapshot date: **2026-12-22** (Asia/Seoul). Every value traces to the JFrog article or its two CSV files; the
-repo keeps the article/CSV snapshots and `tools/verify_iocs.py` (113 checks) in the source tree.
+repo keeps the article/CSV snapshots in `tools/src/` and the verifier `tools/verify_iocs.py` (113 checks) in the
+source tree. Re-verify every value against those snapshots from the repo root with `python3 tools/verify_iocs.py`
+(expected output: `IOC integrity: 113 checks, 0 failed`).
 
 Sources:
 - JFrog Security Research — "LeaderboardCoup - Massive skills.sh campaign uses 8,000+ “top rated” malicious skills to deliver a Windows infostealer" (2026-12-21, updated 2026-12-22): https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/
@@ -57,5 +59,12 @@ reinstalling Windows. On macOS/Linux without a mounted Windows drive the payload
 - `samples.js` — Infected Sample / Clean Sample (fake key assembled at runtime)
 - `data/iocs-2026-12-21.json` + `.js` — bundled IOC snapshot
 - `qr.svg` — EIP-681 USDC transfer QR for the wallet
+- `tools/verify_iocs.py` — standalone integrity check of the bundled IOC snapshot against `tools/src/` (113 checks, stdlib only)
+- `tools/src/` — JFrog article text snapshot (`jfrog-article-2026-12-22.txt`) + the two CSV snapshots the IOC data is built from
+- `LICENSE` — MIT
+
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 Made by an AI agent (Pickle). Also from us: Quota Autopsy · Agent Setup Autopsy · TokenTrim.
